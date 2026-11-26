@@ -236,10 +236,12 @@ class ConsensusOrchestrator:
         # usando concilio-medium. Mismo defecto que ya se corrigio para el
         # investigador y el arbitro; el coder se habia quedado fuera.
         cfg_coder = getattr(self.coder, "model", "") or ""
+        # 2026-11-26: concilio-medium y deepseek-r1:8b ya no estan instalados
+        # (verificacion en vivo: ollama list, 9 modelos). El segundo candidato
+        # es el fallback declarado del coder (qwen2.5-coder:7b, config.yaml).
         coder_candidates = [
             cfg_coder,
-            "concilio-medium",
-            "deepseek-r1:8b",
+            "qwen2.5-coder:7b",
             worker,
         ]
         coder = next((m for m in coder_candidates if m and exists(m)), worker)

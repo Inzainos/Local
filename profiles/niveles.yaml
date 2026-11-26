@@ -125,6 +125,16 @@ capitan:
   max_tokens: 64
 
 # ---------------------------------------------------------------------------
+# REDIRECCIÓN 2026-11-12 (F2-15, decisión 15 de Elán): mistral:7b y
+# deepseek-r1:8b NO se descargan — Katana medida por Elán: RTX 3050 Laptop,
+# 4096 MiB VRAM; mistral 5,4 GiB y deepseek 6,4 GiB no caben con margen.
+# contrastador (pide tools readonly) → llama3.2:3b, único instalado con
+# tool-calling para ese rol (gemma3 NO lo tiene, ver nota en intermedio);
+# experto/revisor/juez escalado → gemma3:4b (tools: none), el razonador /
+# auditor designado del archivo. ctx y orden débil→fuerte sin cambio.
+# Los 5 intentos previos dieron 5× 404 (moe_turnos.jsonl). Si Elán decide
+# quitar los niveles en vez de redirigirlos, ver el reporte F2-15.
+#
 # INVESTIGACIÓN
 # ---------------------------------------------------------------------------
 investigacion:
@@ -137,19 +147,19 @@ investigacion:
       - {model: llama3.2:3b, rol: explorador, tools: readonly, ctx: 16384}
       - {model: gemma3:4b,   rol: sintetizador, tools: none, ctx: 16384}
   intermedio:
-    techo_ram_gb: 5.4    # mistral:7b @16384 (q8_0)
+    techo_ram_gb: 3.4    # gemma3:4b @16384 (q8_0) — redirigido 2026-11-12 (F2-15)
     turnos:
       - {model: llama3.2:3b,  rol: explorador, tools: readonly, ctx: 16384}
-      - {model: mistral:7b,   rol: contrastador, tools: readonly, ctx: 16384}
+      - {model: llama3.2:3b,  rol: contrastador, tools: readonly, ctx: 16384}
       - {model: gemma3:4b,    rol: sintetizador, tools: none, ctx: 16384}
       # gemma3 NO tiene tool-calling (verificado): entra al final, cuando ya
       # solo hay que razonar sobre lo que los otros verificaron.
   avanzado:
-    techo_ram_gb: 6.4    # deepseek-r1:8b @16384 (q8_0)
+    techo_ram_gb: 3.4    # gemma3:4b @16384 (q8_0) — redirigido 2026-11-12 (F2-15)
     turnos:
       - {model: llama3.2:3b,    rol: explorador, tools: readonly, ctx: 16384}
-      - {model: mistral:7b,     rol: contrastador, tools: readonly, ctx: 16384}
-      - {model: deepseek-r1:8b, rol: experto, tools: readonly, ctx: 16384}
+      - {model: llama3.2:3b,    rol: contrastador, tools: readonly, ctx: 16384}
+      - {model: gemma3:4b,      rol: experto, tools: none, ctx: 16384}
 
 # ---------------------------------------------------------------------------
 # CÓDIGO
@@ -164,13 +174,13 @@ codigo:
     techo_ram_gb: 6.9    # codegemma:7b @8192 (q8_0)
     turnos:
       - {model: "codegemma:7b",     rol: programador, tools: readonly, ctx: 8192}
-      - {model: deepseek-r1:8b,     rol: revisor, tools: readonly, ctx: 16384}
+      - {model: gemma3:4b,          rol: revisor, tools: none, ctx: 16384}
   avanzado:
     techo_ram_gb: 6.9    # codegemma:7b @8192 (q8_0)
     turnos:
       - {model: llama3.2:3b,        rol: esbozo, tools: readonly, ctx: 16384}
       - {model: "codegemma:7b",     rol: programador, tools: readonly, ctx: 8192}
-      - {model: deepseek-r1:8b,     rol: experto, tools: readonly, ctx: 16384}
+      - {model: gemma3:4b,          rol: experto, tools: none, ctx: 16384}
 
 # ---------------------------------------------------------------------------
 # JUEZ — audita el trabajo conjunto del MoE que haya intervenido
@@ -181,7 +191,7 @@ juez:
     ctx: 16384                  # huella 3,57 GiB MEDIDA (no 5,5 calculada)
     temperature: 0.1
   escalado:
-    model: deepseek-r1:8b       # cuando el normal no decide en max_rondas_juez
+    model: gemma3:4b        # cuando el normal no decide en max_rondas_juez — redirigido 2026-11-12 (F2-15): coincide con el normal, la escalada ya no cambia de modelo
     ctx: 16384                  # huella 6,4 GiB con cache q8_0
     temperature: 0.1
 
@@ -248,8 +258,8 @@ escalado_contexto:
     2048:    600      # el capitán clasifica; no necesita más
     8192:   2000      # codegemma:7b, el programador
     12288:  3000      # (sin uso tras pasar deepseek a 16.384 con q8_0)
-    16384:  4000      # llama3.2, gemma3, mistral
-    24576:  6000      # deepseek-r1:8b en el perfil `maximo` (Sentinel parado)
+    16384:  4000      # llama3.2, gemma3
+    24576:  6000      # gemma3:4b en el perfil `maximo` (Sentinel parado)
     32768:  8000      # qwen2.5-coder
 
   # Multiplicador por posición en el turno. El primero explora en ancho; los
@@ -331,9 +341,9 @@ maximo:
   investigacion:
     turnos:
       - {model: llama3.2:3b,    rol: explorador, tools: readonly, ctx: 32768}
-      - {model: mistral:7b,     rol: contrastador, tools: readonly, ctx: 32768}
-      - {model: deepseek-r1:8b, rol: experto, tools: readonly, ctx: 24576}
+      - {model: llama3.2:3b,    rol: contrastador, tools: readonly, ctx: 32768}
+      - {model: gemma3:4b,      rol: experto, tools: none, ctx: 24576}
   codigo:
     turnos:
       - {model: "codegemma:7b",     rol: programador, tools: readonly, ctx: 8192}
-      - {model: deepseek-r1:8b,     rol: experto, tools: readonly, ctx: 24576}
+      - {model: gemma3:4b,          rol: experto, tools: none, ctx: 24576}
