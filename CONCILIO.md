@@ -144,3 +144,88 @@ User task
        paran los frenos: entregable idéntico, o 4 rondas sin mejora > σ
   → SYNTHESIS (arbiter) → unload
 ```
+
+## Contrato explicito de roles (decision de Elan 2026-11-12, item 14)
+
+> Fuente: decision de Elan, item 14: "Si crear los roles, pero con contrato
+> explicito. Con modelos de 3-4B, el arbitro no debe tener veto ni decidir
+> alertas. Usalo para clasificacion y sintesis, y que la decision quede en
+> reglas deterministas." Este contrato es la lectura autorizada del gate
+> >=85; donde un prompt o un comentario viejo diga otra cosa, manda este
+> contrato. Valor 85 SIN CAMBIO (reconciliacion de alcance, no de umbral).
+
+### Roles
+
+| Rol | Modelo Ollama | Base | Parametros |
+|---|---|---|---|
+| Investigador (LIGHTEST) | `concilio-investigador` | `llama3.2:3b` | temperature 0.2, num_predict 1000 |
+| Arbitro (HEAVY) | `concilio-arbitro` | `gemma3:4b` | temperature 0.15, num_predict 1500 |
+
+- **Investigador:** clasifica y desglosa: enfoques, riesgos, guia para quien
+  programe; trabaja por turnos. No ejecuta, no decide.
+- **Arbitro:** clasifica y sintetiza: audita investigacion + codigo, emite el
+  score `[PUNTUACION_CONSENSO: XX]` y una sintesis. Su lectura NO decide si
+  el codigo funciona (`AGENTS.md:41`, `README.md:55`).
+
+### El arbitro NO tiene veto
+
+1. **No decide alertas.** El Concilio no decide ninguna alerta de Sentinel
+   Omega: no existe camino de codigo del Concilio a la decision de alerta
+   (`engine/` no contiene ninguna mencion de alerta; `alert_queue.py:4-8`:
+   Sentinel escribe las alertas en la cola compartida y el Concilio solo la
+   lee). La decision de alerta vive en Sentinel Omega (Padre/Juez/reglas
+   deterministas) y nunca pasa por el arbitro.
+2. **No decide el sistema vivo.** Nada de lo que el arbitro puntue cambia el
+   estado, la configuracion ni las decisiones de Sentinel Omega en vivo.
+3. **No decide si el codigo funciona.** El codigo se decide EJECUTANDOLO
+   (`engine/verificador.py`): en via directa el consenso exige TODOS los
+   casos construidos desde el enunciado (`engine/orchestrator.py:483-487`,
+   comentario "TODOS los casos, no el umbral"); en el Concilio, un score de
+   lectura >=85 NO declara consenso si nadie ejecuto el codigo
+   (`engine/orchestrator.py:1047-1048`: `passed = score >= threshold and not
+   sin_verificar` — el 2026-09-24 la lectura puso 92, 93 y 96 a tres codigos
+   que fallaban todos los casos validos).
+
+### Alcance del gate >=85 (reconciliacion)
+
+El gate aplica SOLO a esto:
+
+- **(a) Consenso dentro del Concilio para lo que NO se puede ejecutar.**
+  "El umbral 85 solo rige lo que no se puede ejecutar" (seccion "Que es",
+  punto 6; comentario en `config.yaml:33`). Para investigacion/prosa es el
+  criterio de consenso; para codigo, la ejecucion manda y el score solo
+  acompana.
+- **(b) Archivo como hecho aprobado en memoria.** Solo se archiva como hecho
+  lo que el Concilio aprobo (score >= umbral registrado en la pizarra); un
+  borrador por debajo del umbral no entra a `knowledge_facts`
+  (`engine/orchestrator.py:1209-1211`).
+- **(c) Reentrada / refinamiento.** Score <85 -> cambios obligatorios y
+  reentrada hasta que paran los frenos (entregable identico, o 4 rondas sin
+  mejora por encima del ruido sigma 6,9).
+
+El gate NO es un veto de entrega: cuando paran los frenos, el orquestador
+entrega el mejor intento medido rotulado **SIN CONSENSO**
+(`engine/orchestrator.py:401-421`, `_entregar_mejor_intento`), y en via
+directa sin verificacion fiable se entrega el codigo rotulado **SIN
+VERIFICAR** (`config.yaml:102`, `sin_verificacion_confiable: entregar`). Un
+score <85 bloquea la etiqueta de consenso y el archivo en memoria; nunca
+borra ni retiene el entregable.
+
+**NUNCA aplica a:** alertas de Sentinel, decisiones del sistema vivo, ni a
+la via directa (todos los casos, no el umbral).
+
+Nota: `profiles/niveles.yaml:85` (`umbral_juez: 85`, "el Juez aprueba a
+partir de aqui") es OTRO gate distinto — el juez del motor de turnos — con
+el mismo valor pero alcance propio (tareas de codigo/investigacion por
+niveles). Tampoco decide alertas. No se toca en este item.
+
+### Texto heredado que se interpreta bajo este contrato
+
+- `modelfiles/Modelfile.concilio-arbitro`: "Aprueba SOLO si XX >= 85" y
+  `config.yaml` rol optimizer: "Si score >= 85: sintetiza version final. Si
+  < 85: lista cambios obligatorios" — "aprobar" y "sintetizar version final"
+  significan aqui **marcar consenso dentro del Concilio** (alcance (a)-(c)
+  arriba), no bloquear la entrega ni decidir alertas. La alineacion literal
+  de esos dos textos queda pendiente de decision de Elan/Coordinador
+  (exigiria recrear el rol `concilio-arbitro`); el contrato de esta seccion
+  es el que manda mientras tanto.

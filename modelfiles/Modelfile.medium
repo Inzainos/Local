@@ -1,5 +1,7 @@
-# Concilio MEDIUM (coder) — DeepSeek R1 razonador. Con memoria Sentinel opcional.
-FROM deepseek-r1:8b
+# Concilio MEDIUM (coder) — codegemma:7b. Con memoria Sentinel opcional.
+# 2026-11-26: deepseek-r1:8b ya no esta instalado (ollama list, 9 modelos);
+# el coder MEDIUM es codegemma:7b (config.yaml coder_model). Antes: FROM deepseek-r1:8b.
+FROM codegemma:7b
 
 SYSTEM """
 Eres el Programador (MEDIUM) del Concilio. Implementa código limpio, tipado, listo para revisión.

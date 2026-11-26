@@ -30,6 +30,13 @@ ollama:
   timeout_seconds: 900
 
 consensus:
+  # CONTRATO item 14 (Elan 2026-11-12): el gate >=85 NO es veto ni decide
+  # alertas ni el sistema vivo. Alcance: (a) consenso dentro del Concilio
+  # SOLO para lo que no se puede ejecutar; (b) archivo como hecho aprobado
+  # en memoria; (c) reentrada/refinamiento. Para codigo decide la ejecucion
+  # (todos los casos, no el umbral); un score <85 nunca retiene la entrega
+  # (se entrega rotulado SIN CONSENSO / SIN VERIFICAR). Ver CONCILIO.md,
+  # "Contrato explicito de roles". Valor 85 SIN CAMBIO.
   threshold_score: 85
   # 0 = SIN TOPE: reentra hasta alcanzar threshold_score. El orquestador ya
   # lo soporta (`infinite_loop = self.max_rounds == 0`).
@@ -173,6 +180,10 @@ roles:
     # esa ventana: codegemma tiene 16 cabezales KV de 256, ~8,8 GiB en total,
     # por encima del techo de 7,3. Medido a 8.192 con q8_0: 6,78 GiB.
     num_ctx: 8192
+  # CONTRATO item 14 (Elan 2026-11-12): el arbitro NO tiene veto. Su score
+  # marca consenso DENTRO del Concilio (alcance en CONCILIO.md, "Contrato
+  # explicito de roles"); nunca decide alertas ni el sistema vivo, y su
+  # lectura nunca aprueba codigo por si sola (decide la ejecucion).
   optimizer:
     name: Concilio Arbitro (HEAVY)
     model: concilio-arbitro
