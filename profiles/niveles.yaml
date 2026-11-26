@@ -310,7 +310,7 @@ escalado_contexto:
 # ---------------------------------------------------------------------------
 vectorial:
   habilitado: false             # se activa cuando el índice esté construido
-  modelo_embeddings: llama3.2:3b   # 2026-11-26: adaptado (nomic-embed-text no instalado). Dim 3072. /api/embed hoy falla en este servidor ("Start it with --embeddings"): el vectorial sigue desactivado.
+  modelo_embeddings: nomic-embed-text   # 768 dimensiones, vía /api/embed. 2026-11-26: instalado (274 MB) y verificado (1 vector, dim 768); antes adaptado a llama3.2:3b porque no estaba instalado.
   indice: data/indice_vectorial.db      # sqlite3, sin dependencias externas
   fragmentos_por_consulta: 8
   chars_por_fragmento: 1200

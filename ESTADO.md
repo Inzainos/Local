@@ -103,7 +103,7 @@ concilio para código (empeoró 15/16 → 0/16).
 - **Investigación/análisis**: no hay nada que ejecutar; la independencia no está resuelta ahí.
 - **Motor de turnos + niveles + portero** (`engine/turnos*.py`, `profiles/niveles.yaml`):
   escritos y probados, no cableados.
-- **Índice vectorial** con `llama3.2:3b` (adaptado 2026-11-26; el índice no está construido y el filtro de relevancia actual es léxico).
+- **Índice vectorial** con `nomic-embed-text` (instalado y verificado 2026-11-26; el índice no está construido y el filtro de relevancia actual es léxico).
 - **Segmentación** para prompts desordenados (conversacionales, por voz): hipótesis sin medir;
   con enunciados limpios empeoró al coder.
 - **Módulo de RAM**: el operador podría cambiar el de 4 GiB por uno de 8 (host 11,7 → 16 GiB,
