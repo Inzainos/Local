@@ -110,7 +110,7 @@ verificadas en el log de arranque del servidor). Para revertir:
   «opción C» (relaciones sin oráculo, p. ej. `f('1h30m') == f('1h') + f('30m')`).
 - Motor de turnos + niveles + portero (`engine/turnos*.py`, `profiles/niveles.yaml`): escritos y
   probados, **no cableados**.
-- Índice vectorial con `llama3.2:3b` (adaptado 2026-11-26; el índice no está construido): el filtro de relevancia actual es léxico.
+- Índice vectorial con `nomic-embed-text` (instalado y verificado 2026-11-26; el índice no está construido): el filtro de relevancia actual es léxico.
 
 Las tuberías anteriores (`run_moe`, `run_profile`) están retiradas en [`legacy/`](./legacy/README.md).
 

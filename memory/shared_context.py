@@ -30,7 +30,7 @@ from .persistent_store import PersistentMemoryStore
 # dependencias.
 #
 # Esto es un SUELO, no el destino: `vectorial` en profiles/niveles.yaml
-# prevé hacerlo con llama3.2:3b (adaptado 2026-11-26; nomic-embed-text no instalado), que captura parecido semántico y no
+# prevé hacerlo con nomic-embed-text (instalado y verificado 2026-11-26), que captura parecido semántico y no
 # solo léxico. Mientras eso no exista, esto ya impide la fuga.
 
 _CORTE_PALABRA = 4          # palabras más cortas no discriminan
