@@ -1286,6 +1286,7 @@ class ConsensusOrchestrator:
 
         # Registrar resultado básico
         blackboard.consensus_score = int(resultado.media)
+        blackboard.consensus_threshold = motor.umbral
         blackboard.log_event(
             "TURNOS",
             "Orchestrator",
@@ -1296,7 +1297,30 @@ class ConsensusOrchestrator:
             blackboard.shared_notes["turnos_media"] = resultado.media
         if on_stage_end:
             on_stage_end("TURNOS", "MotorTurnos completado")
-        return True
+        # G-02: la rama de turnos devolvía el blackboard sin final_synthesis
+        # (el usuario recibía vacío). Si se alcanzó el umbral, el borrador
+        # final ES la síntesis: se rotula con media/umbral y se declara el
+        # consenso (los turnos son solo-razonamiento: sin verificación por
+        # ejecución, y el rótulo lo dice). Si no se alcanzó el umbral — o el
+        # borrador viene vacío — se devuelve False y la tarea cae al Concilio
+        # secuencial (que entrega mejor intento / archiva según corresponda).
+        if resultado.alcanzo_umbral and (resultado.borrador_final or "").strip():
+            blackboard.final_synthesis = (
+                f"**Turnos {area}/{nivel_sel} · media {resultado.media}/100, "
+                f"umbral {motor.umbral}** --- borrador consensuado por turnos. "
+                f"Sin verificación por ejecución (los turnos son solo-razonamiento): "
+                f"revísalo antes de usarlo.\n\n{resultado.borrador_final}"
+            )
+            blackboard.consensus_reached = True
+            blackboard.status = TaskStatus.CONSENSUS_REACHED
+            blackboard.shared_notes["via"] = "turnos"
+            return True
+        blackboard.log_event(
+            "TURNOS",
+            "Orchestrator",
+            "Turnos sin umbral (o borrador vacío), se continúa con Concilio secuencial",
+        )
+        return False
 
     def fast_ask(
         self,
